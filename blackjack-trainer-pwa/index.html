@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blackjack Trainer</title>
+<meta name="theme-color" content="#11132C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BJ Trainer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--ink:#11132C;--ink2:#1A1D3F;--line:#2C3160;--paper:#F0EDE3;
+  --red:#E5402C;--gold:#E9A73C;--mint:#2FBF87;--slate:#8A8FB0;--violet:#8B7BF0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ink);color:var(--paper);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  overscroll-behavior-y:none;font-size:16px}
+body{padding:max(12px,env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+button{font-family:inherit;touch-action:manipulation}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.eyebrow{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);font-weight:600;line-height:1.5}
+header{border-bottom:2px solid var(--red);padding-bottom:10px;margin-bottom:12px}
+h1{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:3px 0 4px}
+.modes{display:flex;gap:6px;margin-top:9px}
+.chip{flex:1;font-size:13px;font-weight:600;padding:9px 6px;border-radius:20px;
+  border:1px solid var(--line);background:transparent;color:var(--slate)}
+.chip.on{border-color:var(--gold);color:var(--gold);background:rgba(233,167,60,.12)}
+.chip:disabled{opacity:.4}
+.panel{background:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:13px;margin-bottom:12px}
+.seat{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:7px}
+.seat b{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--slate);font-weight:600}
+.tot{font-size:19px;font-weight:800}
+.cards{display:flex;gap:5px;flex-wrap:wrap;min-height:66px}
+.card{width:44px;height:64px;background:var(--paper);color:#16181F;border-radius:3px;
+  display:flex;flex-direction:column;justify-content:space-between;padding:4px 5px;
+  font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.card.red{color:var(--red)}
+.card .r{font-size:14px;line-height:1}
+.card .s{font-size:16px;line-height:1;align-self:flex-end}
+.back{background:repeating-linear-gradient(45deg,#2C3160 0 5px,#232752 5px 10px);box-shadow:none}
+.hand{border-left:3px solid transparent;padding:7px 0 7px 10px;margin-bottom:3px}
+.hand.on{border-left-color:var(--gold);background:rgba(233,167,60,.06)}
+.hand.dim{opacity:.45}
+.lammer{font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;
+  background:var(--violet);color:#14103A;padding:2px 5px;border-radius:2px}
+.tag{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--slate);font-weight:600}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{font-size:15px;font-weight:700;letter-spacing:.02em;padding:15px 10px;min-height:50px;
+  border:1px solid var(--line);background:transparent;color:var(--paper);border-radius:5px}
+.btn:disabled{opacity:.28}
+.btn.pri{background:var(--red);border-color:var(--red)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#221703}
+.btn.vio{background:var(--violet);border-color:var(--violet);color:#14103A}
+.btn.wide{grid-column:1/-1}
+.bets{display:flex;gap:6px;margin:10px 0 0}
+.bets .chip{padding:10px 4px;font-size:13px}
+.big{font-size:44px;font-weight:800;line-height:.92;letter-spacing:-.03em}
+.tape{display:flex;gap:2px;height:28px;align-items:flex-end;margin:9px 0 3px;overflow:hidden}
+.tick{flex:1;min-width:2px;max-width:8px;border-radius:1px}
+.tick.y{height:100%;background:var(--mint)}
+.tick.n{height:44%;background:var(--red)}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
+.stat span{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--slate);font-weight:600}
+.stat b{font-size:16px;font-weight:800}
+.row{padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45}
+.verdict{font-weight:700;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
+.ok{color:var(--mint)}.no{color:var(--red)}
+.why{color:#C3C6DC;margin-top:3px}
+.flash{padding:11px 13px;border-radius:4px;font-size:13.5px;font-weight:700;margin-bottom:11px}
+.flash.y{background:rgba(47,191,135,.15);border:1px solid var(--mint);color:var(--mint)}
+.flash.n{background:rgba(229,64,44,.15);border:1px solid var(--red);color:var(--red)}
+.sec{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--slate);font-weight:600;margin:11px 0 5px}
+.cg{display:grid;grid-template-columns:46px repeat(10,1fr);gap:1px;font-size:9px;margin-bottom:1px}
+.cg div{text-align:center;padding:3px 0;border-radius:1px}
+.cg .lab{text-align:left;color:var(--slate);padding-left:1px;font-size:8.5px}
+.cH{background:#1E4C86;color:#BFD8F5}.cS{background:#3A3E5E;color:#D2D5E4}
+.cD,.cd{background:#7A4A0C;color:#F7CE8C}
+.cF{background:#E9A73C;color:#221703;font-weight:700}
+.cP{background:#453A9B;color:#D3CFF7}.cX{background:#8B7BF0;color:#14103A;font-weight:700}
+label.tg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--slate);margin-top:10px}
+label.tg input{width:18px;height:18px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ══════════ ENGINE ══════════ */
+const TABLES = {
+  standard: { hard: {"5":"HHHHHHHHHH","6":"HHHHHHHHHH","7":"HHHHHHHHHH","8":"HHHHHHHHHH","9":"HDDDDHHHHH","10":"DDDDDDDDHH","11":"DDDDDDDDDD","12":"HHSSSHHHHH","13":"SSSSSHHHHH","14":"SSSSSHHHHH","15":"SSSSSHHHHH","16":"SSSSSHHHHH","17":"SSSSSSSSSS","18":"SSSSSSSSSS","19":"SSSSSSSSSS","20":"SSSSSSSSSS","21":"SSSSSSSSSS"}, soft: {"12":"HHHHDHHHHH","13":"HHHDDHHHHH","14":"HHHDDHHHHH","15":"HHDDDHHHHH","16":"HHDDDHHHHH","17":"HDDDDHHHHH","18":"dddddSSHHH","19":"SSSSdSSSSS","20":"SSSSSSSSSS","21":"SSSSSSSSSS"}, pair: {"A":"PPPPPPPPPP","2":"PPPPPPHHHH","3":"PPPPPPHHHH","4":"HHHPPHHHHH","5":"DDDDDDDDHH","6":"PPPPPHHHHH","7":"PPPPPPHHHH","8":"PPPPPPPPPP","9":"PPPPPSPPSS","10":"SSSSSSSSSS"} },
+  fb_real: { hard: {"5":"HHHHHHHHHH","6":"HHHHHHHHHH","7":"HHHHHHHHHH","8":"HHHHHHHHHH","9":"FFFFFFFFFF","10":"FFFFFFFFFF","11":"FFFFFFFFFF","12":"HHHHSHHHHH","13":"HSSSSHHHHH","14":"SSSSSHHHHH","15":"SSSSSHHHHH","16":"SSSSSHHHHH","17":"SSSSSSSSSS","18":"SSSSSSSSSS","19":"SSSSSSSSSS","20":"SSSSSSSSSS","21":"SSSSSSSSSS"}, soft: {"12":"HHHHHHHHHH","13":"HHHHHHHHHH","14":"HHHHHHHHHH","15":"HHHHHHHHHH","16":"HHHHDHHHHH","17":"HHHHDHHHHH","18":"SSSDDSSHHH","19":"SSSSSSSSSS","20":"SSSSSSSSSS","21":"SSSSSSSSSS"}, pair: {"A":"XXXXXXXXXX","2":"XXXXXXXXXX","3":"XXXXXXXXXX","4":"XXXXXXXXXX","5":"FFFFFFFFFF","6":"XXXXXXXXXX","7":"XXXXXXXXXX","8":"XXXXXXXXXX","9":"XXXXXXXXXX","10":"SSSSSSSSSS"} },
+  fb_free: { hard: {"5":"HHHHHHHHHH","6":"HHHHHHHHHH","7":"HHHHHHHHHH","8":"HHHHHHHHHH","9":"FFFFFFFFFF","10":"FFFFFFFFFF","11":"FFFFFFFFFF","12":"HHHSSHHHHH","13":"HSSSSHHHHH","14":"HSSSSHHHHH","15":"SSSSSHHHHH","16":"SSSSSHHHHH","17":"SSSSSHHHSH","18":"SSSSSSSSSS","19":"SSSSSSSSSS","20":"SSSSSSSSSS","21":"SSSSSSSSSS"}, soft: {"12":"HHHHHHHHHH","13":"HHHHHHHHHH","14":"HHHHHHHHHH","15":"HHHHHHHHHH","16":"HHHHHHHHHH","17":"HHHHHHHHHH","18":"HHHSSSHHHH","19":"SSSSSSSSSS","20":"SSSSSSSSSS","21":"SSSSSSSSSS"}, pair: {"A":"XXXXXXXXXX","2":"XXXXXXXXXX","3":"XXXXXXXXXX","4":"XXXXXXXXXX","5":"FFFFXFFFFF","6":"XXXXXXXXXX","7":"XXXXXXXXXX","8":"XXXXXXXXXX","9":"XXXXXXXXXX","10":"PPPPPPPPPP"} },
+};
+
+var RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"],
+    SUITS=["\u2660","\u2665","\u2666","\u2663"],
+    NUM_DECKS=8, SHOE=NUM_DECKS*52, RESHUF=Math.floor(SHOE*0.25),
+    UPS=["2","3","4","5","6","7","8","9","10","A"];
+
+var LABEL={H:"Hit",S:"Stand",D:"Double",d:"Double",F:"the free double",
+           P:"Split",X:"the free split",ins:"take insurance",noins:"decline insurance"};
+
+function cardVal(c){return c.r==="A"?11:(c.r==="J"||c.r==="Q"||c.r==="K")?10:parseInt(c.r,10)}
+function handTotal(cs){var t=0,a=0,i;for(i=0;i<cs.length;i++){t+=cardVal(cs[i]);if(cs[i].r==="A")a++}
+  while(t>21&&a>0){t-=10;a--}return{total:t,soft:a>0}}
+function isBJ(h){return h.cards.length===2&&!h.fromSplit&&handTotal(h.cards).total===21}
+function dealerIdx(c){var v=cardVal(c);return v===11?9:v-2}
+function buildShoe(){var s=[],d,su,r,i,j,t;
+  for(d=0;d<NUM_DECKS;d++)for(su=0;su<4;su++)for(r=0;r<13;r++)s.push({r:RANKS[r],s:SUITS[su]});
+  for(i=s.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=s[i];s[i]=s[j];s[j]=t}return s}
+function tableFor(mode,free){return mode==="standard"?TABLES.standard:(free?TABLES.fb_free:TABLES.fb_real)}
+
+function rawCode(cards,up,mode,free,pairAllowed){
+  var tbl=tableFor(mode,free),idx=dealerIdx(up),c;
+  if(pairAllowed&&cards.length===2&&cardVal(cards[0])===cardVal(cards[1])){
+    var key=cards[0].r==="A"?"A":String(cardVal(cards[0]));
+    c=tbl.pair[key][idx]; if(c==="P"||c==="X")return c;}
+  var ht=handTotal(cards),t=ht.total;
+  return (ht.soft&&tbl.soft[t])?tbl.soft[t][idx]:tbl.hard[Math.max(5,Math.min(21,t))][idx];}
+
+function bestCode(cards,up,mode,free,av){
+  var c=rawCode(cards,up,mode,free,av.freeSplit||av.realSplit);
+  if(c==="X"&&!av.freeSplit)c=av.realSplit?"P":null;
+  else if(c==="P"&&!av.realSplit)c=av.freeSplit?"X":null;
+  if(c===null)c=rawCode(cards,up,mode,free,false);
+  if(c==="F"&&!av.freeDouble)c=av.realDouble?"D":"H";
+  if(c==="D"&&!av.realDouble)c=av.freeDouble?"F":"H";
+  if(c==="d")c=av.realDouble?"D":(av.freeDouble?"F":"S");
+  return c;}
+
+function avail(S,h){
+  var ht=handTotal(h.cards),
+      two=h.cards.length===2&&!h.splitAce,
+      fb=S.mode==="freebet",
+      pair=h.cards.length===2&&cardVal(h.cards[0])===cardVal(h.cards[1])&&!h.splitAce&&S.hands.length<4,
+      fd=fb&&two&&!ht.soft&&ht.total>=9&&ht.total<=11,
+      fs=fb&&pair&&cardVal(h.cards[0])!==10;
+  return{freeDouble:fd,
+         realDouble:two&&!h.free&&S.bankroll>=h.real&&!fd,
+         freeSplit:fs,
+         realSplit:pair&&!h.free&&S.bankroll>=h.real&&!fs};}
+
+function reason(cards,up,code,mode,free){
+  var ht=handTotal(cards),total=ht.total,soft=ht.soft,uv=cardVal(up),
+      u=uv===11?"an ace":"a "+uv, fb=mode==="freebet";
+  if(code==="X")return "Free splits cost nothing and add a second hand paid by the house. Take every one.";
+  if(code==="P")return cards[0].r==="A"?"Always split aces \u2014 two hands starting at 11 beat one soft 12 by a mile."
+    :cardVal(cards[0])===8?"Always split eights. 16 is the worst hand at the table."
+    :"The dealer shows "+u+" and is weak \u2014 two hands against a weak card beat one mediocre one.";
+  if(code==="F")return "The house pays for this double. Free money on a hand that's already favoured \u2014 take it against every upcard.";
+  if(code==="D")return soft?"Doubling soft "+total+" isn't about making a big hand \u2014 it's about getting more money down while the dealer is stuck with "+u+"."
+    :total===11?"Any ten-value card makes 21. The most profitable double in the game."
+    :total+" against "+u+" draws to a strong total often enough to justify the extra bet.";
+  if(code==="S"){
+    if(free)return "On a house-bet hand a push pays nothing, but "+total+" still wins often enough here that drawing would cost more than it gains.";
+    if(soft&&total>=18)return "Soft "+total+" is already playable and the dealer isn't strong. Drawing usually makes it worse.";
+    if(fb&&uv<=6)return "Push 22 already stole some of the dealer's bust outcomes, but "+u+" is still weak enough that standing on "+total+" wins the argument.";
+    if(uv<=6&&total>=12)return "The dealer's "+(uv===11?"ace":uv)+" busts more than any other card. Stand and let them do the work.";
+    return total+" is high enough that busting costs more than improving gains.";}
+  if(free)return "This hand is the house's money \u2014 a loss costs you nothing and a push pays nothing, so you play purely to win. That means drawing on totals you'd normally stand on.";
+  if(soft)return "Soft "+total+" can't bust \u2014 the ace drops to 1. Free card.";
+  if(fb&&uv<=6&&total>=12)return "Push 22 turns roughly 7% of dealer busts into pushes, so waiting for "+u+" to bust is worth less here. Draw instead.";
+  if(total>=12&&total<=16&&uv>=7)return "The dealer shows "+u+" and will usually reach 17\u201321. Standing on "+total+" loses almost every time, so you hit knowing you'll often bust.";
+  return total+" is too low to stand on.";}
+
+/* ── game state machine (pure-ish, no DOM) ── */
+function newGame(){return{shoe:buildShoe(),left:SHOE,mode:"standard",bankroll:500,bet:25,
+  phase:"bet",hands:[],active:-1,dealer:[],revealed:false,insured:false,
+  log:[],tape:[],n:0,ok:0,played:0,results:[],live:false,flash:null,chartTab:null,note:""}}
+
+function draw(S){if(!S.shoe.length)S.shoe=buildShoe();var c=S.shoe.pop();S.left=S.shoe.length;return c}
+
+function record(S,cards,up,chosen,correct,free){
+  var good=chosen===correct;
+  S.log.push({cards:cards.slice(),up:up,chosen:chosen,correct:correct,ok:good,free:free,
+              why:reason(cards,up,correct,S.mode,free)});
+  S.tape.push(good); if(S.tape.length>59)S.tape.shift();
+  S.n++; if(good)S.ok++;
+  if(S.live)S.flash={ok:good,chosen:chosen,correct:correct};
+  return good;}
+
+function deal(S){
+  if(S.bankroll<S.bet)return;
+  if(S.shoe.length<RESHUF){S.shoe=buildShoe();S.left=SHOE;S.note="shuffled \u2014 new shoe"}else S.note="";
+  S.bankroll-=S.bet;
+  var h=[{cards:[draw(S),draw(S)],real:S.bet,pay:S.bet,done:false,doubled:null,
+          free:false,splitAce:false,fromSplit:false}];
+  var d=[draw(S),draw(S)];
+  S.hands=h;S.dealer=d;S.active=0;S.revealed=false;S.insured=false;
+  S.log=[];S.results=[];S.flash=null;
+  if(d[0].r==="A"){S.phase="insurance";return}
+  peek(S);}
+
+function peek(S){
+  var dBJ=handTotal(S.dealer).total===21;
+  if(dBJ||isBJ(S.hands[0])){S.revealed=true;S.hands.forEach(function(x){x.done=true});finish(S);return}
+  if(handTotal(S.hands[0].cards).total===21){S.revealed=true;S.active=-1;S.phase="dealer";return}
+  S.phase="player";}
+
+function insurance(S,buy){
+  record(S,S.hands[0].cards,S.dealer[0],buy?"ins":"noins","noins",false);
+  if(buy){S.bankroll-=S.bet/2;S.insured=true}
+  peek(S);}
+
+function advance(S){
+  for(;;){
+    var i=-1,k;
+    for(k=0;k<S.hands.length;k++)if(!S.hands[k].done){i=k;break}
+    if(i<0){S.active=-1;S.revealed=true;S.phase="dealer";return}
+    var h=S.hands[i];
+    if(h.cards.length===1){h.cards.push(draw(S));
+      if(h.splitAce){h.done=true;continue}}
+    if(handTotal(h.cards).total>=21){h.done=true;continue}
+    S.active=i;return;}}
+
+function act(S,code){
+  var h=S.hands[S.active],av=avail(S,h);
+  record(S,h.cards,S.dealer[0],code,bestCode(h.cards,S.dealer[0],S.mode,h.free,av),h.free);
+  if(code==="H"){h.cards.push(draw(S));if(handTotal(h.cards).total>=21)h.done=true;advance(S)}
+  else if(code==="S"){h.done=true;advance(S)}
+  else if(code==="D"||code==="F"){
+    if(code==="D"){S.bankroll-=h.real;h.real*=2}
+    h.pay*=2;h.doubled=code;h.cards.push(draw(S));h.done=true;advance(S)}
+  else if(code==="P"||code==="X"){
+    var ace=h.cards[0].r==="A";
+    if(code==="P")S.bankroll-=h.real;
+    function mk(card,free){return{cards:[card],real:free?0:h.real,pay:h.pay,done:false,
+      doubled:null,free:free,splitAce:ace,fromSplit:true}}
+    var a1=mk(h.cards[0],h.free), a2=mk(h.cards[1],code==="X"?true:h.free);
+    a1.cards.push(draw(S));
+    if(ace)a1.done=true; else if(handTotal(a1.cards).total>=21)a1.done=true;
+    S.hands.splice(S.active,1,a1,a2);
+    advance(S)}}
+
+function dealerStep(S){
+  var ht=handTotal(S.dealer);
+  if(ht.total<17||(ht.total===17&&ht.soft)){S.dealer.push(draw(S));return true}
+  return false;}
+
+function finish(S){
+  var dt=handTotal(S.dealer).total,
+      dBJ=S.dealer.length===2&&dt===21,
+      push22=(S.mode==="freebet")&&dt===22, back=0;
+  S.results=S.hands.map(function(h){
+    var pt=handTotal(h.cards).total,pBJ=isBJ(h);
+    function settle(tag,gain){back+=h.real+gain;return{tag:tag,net:gain}}
+    if(pBJ&&dBJ)return settle("Push",0);
+    if(pBJ)return settle("Blackjack",h.pay*1.5);
+    if(dBJ)return{tag:"Lose",net:-h.real};
+    if(pt>21)return{tag:"Bust",net:-h.real};
+    if(push22)return settle("Push 22",0);
+    if(dt>21||pt>dt)return settle(h.free?"Win (house)":"Win",h.pay);
+    if(pt===dt)return settle("Push",0);
+    return{tag:"Lose",net:-h.real};});
+  if(S.insured&&dBJ)back+=S.bet*1.5;
+  S.bankroll+=back;S.revealed=true;S.played++;S.phase="done";}
+
+if(typeof module!=="undefined")module.exports={newGame:newGame,deal:deal,act:act,advance:advance,
+  finish:finish,dealerStep:dealerStep,avail:avail,bestCode:bestCode,handTotal:handTotal,
+  insurance:insurance,peek:peek,isBJ:isBJ,TABLES:TABLES};
+/* ══════════ /ENGINE ══════════ */
+
+/* ══════════ UI ══════════ */
+if(typeof document!=="undefined"){(function(){
+var S=newGame(), app=document.getElementById("app"), timer=null;
+
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function cardHTML(c,hidden){
+  if(hidden)return '<div class="card back"></div>';
+  var red=c.s==="\u2665"||c.s==="\u2666";
+  return '<div class="card'+(red?' red':'')+'"><span class="r">'+c.r+'</span><span class="s">'+c.s+'</span></div>';}
+
+function chartHTML(key,tab){
+  var secs=[["Hard totals","hard",function(k){return +k<=8?"8 or less":(+k>=17?"17+":k)},function(k){return +k>=8&&+k<=17}],
+            ["Soft totals","soft",function(k){return "A,"+(+k-11)},function(k){return +k>=13&&+k<=20}],
+            ["Pairs","pair",function(k){return k==="A"?"A,A":k+","+k},function(){return true}]];
+  var out="";
+  secs.forEach(function(sc){
+    out+='<div class="sec">'+sc[0]+'</div><div class="cg"><div class="lab"></div>'+
+      UPS.map(function(u){return '<div style="color:var(--slate)">'+u+'</div>'}).join("")+'</div>';
+    Object.keys(TABLES[key][sc[1]]).filter(sc[3]).forEach(function(k){
+      out+='<div class="cg"><div class="lab">'+sc[2](k)+'</div>'+
+        TABLES[key][sc[1]][k].split("").map(function(c){
+          return '<div class="c'+c+'">'+(c==="d"?"Ds":c)+'</div>'}).join("")+'</div>';});});
+  out+='<div class="eyebrow" style="margin-top:8px;text-transform:none;letter-spacing:0;line-height:1.6">'+
+    'H hit \u00b7 S stand \u00b7 D double with your chips \u00b7 Ds double, else stand \u00b7 P split with your chips'+
+    (S.mode==="freebet"?' \u00b7 F free double \u00b7 X free split':'')+
+    (S.mode==="freebet"&&tab==="free"?' \u2014 on a house-bet hand a push pays nothing, so this chart plays for the win, not the best average result.':'')+
+    '</div>';
+  return out;}
+
+function render(){
+  var fb=S.mode==="freebet",
+      acc=S.n?Math.round(S.ok/S.n*100):null,
+      dt=S.revealed?handTotal(S.dealer).total:null,
+      shown=S.revealed?dt:(S.dealer[0]?cardVal(S.dealer[0]):0),
+      cur=S.active>=0?S.hands[S.active]:null,
+      av=cur?avail(S,cur):null,
+      h="";
+
+  h+='<header><div class="eyebrow">Casino de Montr\u00e9al \u00b7 8 decks \u00b7 dealer hits soft 17 \u00b7 no surrender \u00b7 3:2'+
+     (fb?' \u00b7 free doubles 9/10/11 \u00b7 free splits \u00b7 PUSH 22':' \u00b7 double any two \u00b7 DAS')+'</div>'+
+     '<h1>'+(fb?"Free Bet Trainer":"Basic Strategy Trainer")+'</h1>'+
+     '<div class="eyebrow" style="color:'+(fb?"var(--red)":"var(--mint)")+'">house edge \u2248 '+(fb?"1.04%":"0.6%")+'</div>'+
+     '<div class="modes">'+
+       '<button class="chip'+(S.mode==="standard"?" on":"")+'" data-mode="standard"'+(S.phase!=="bet"?" disabled":"")+'>Standard</button>'+
+       '<button class="chip'+(fb?" on":"")+'" data-mode="freebet"'+(S.phase!=="bet"?" disabled":"")+'>Free Bet</button>'+
+     '</div></header>';
+
+  h+='<div class="panel"><div class="seat"><b>Dealer</b><span class="tot num">'+(shown||"\u2014")+'</span>'+
+     (S.revealed&&dt===22&&fb?'<span class="lammer" style="background:var(--slate);color:#12142C">push 22</span>':'')+
+     (S.revealed&&(dt>22||(dt===22&&!fb))?'<span class="tag" style="color:var(--mint)">bust</span>':'')+
+     '</div><div class="cards">'+
+     S.dealer.map(function(c,i){return cardHTML(c,i===1&&!S.revealed)}).join("")+'</div>';
+
+  h+='<div style="height:1px;background:var(--line);margin:12px 0"></div>';
+
+  if(!S.hands.length)h+='<div style="color:var(--slate);font-size:13.5px;line-height:1.5;padding:14px 0">'+
+    (fb?"Free Bet: doubles on hard 9/10/11 and splits on any non-ten pair are paid by the house. In exchange a dealer 22 pushes against everything except a blackjack. Hands marked HOUSE BET use a different chart \u2014 a push there pays you nothing."
+       :"Pick a bet size and deal. Every move gets checked against the basic strategy chart.")+'</div>';
+
+  S.hands.forEach(function(hd,i){
+    var ht=handTotal(hd.cards),r=S.results[i];
+    h+='<div class="hand'+(i===S.active?" on":"")+(S.active>=0&&i!==S.active?" dim":"")+'">'+
+       '<div class="seat"><b>'+(S.hands.length>1?"Hand "+(i+1):"You")+'</b>'+
+       '<span class="tot num">'+(ht.soft&&ht.total<=21?"soft "+ht.total:ht.total)+'</span>'+
+       (hd.free?'<span class="lammer">house bet</span>':'')+
+       '<span class="num" style="font-size:11.5px;color:var(--gold)">$'+hd.real+' risked \u2192 pays $'+hd.pay+
+       (hd.doubled==="F"?" (free dbl)":hd.doubled==="D"?" (doubled)":"")+'</span>'+
+       (r?'<span class="tag" style="color:'+(r.net>0?"var(--mint)":r.net<0?"var(--red)":"var(--slate)")+'">'+
+          r.tag+' '+(r.net>0?"+$"+r.net:r.net<0?"\u2212$"+(-r.net):"")+'</span>':'')+
+       '</div><div class="cards">'+hd.cards.map(function(c){return cardHTML(c,false)}).join("")+'</div></div>';});
+
+  if(S.phase==="bet"){
+    h+='<div class="bets">'+[5,10,25,50,100].map(function(v){
+      return '<button class="chip'+(S.bet===v?" on":"")+'" data-bet="'+v+'">$'+v+'</button>'}).join("")+'</div>'+
+      '<div class="acts"><button class="btn pri wide" data-do="deal"'+(S.bankroll<S.bet?" disabled":"")+'>Deal</button></div>'+
+      (S.bankroll<S.bet?'<div class="tag" style="color:var(--red);margin-top:8px">Not enough left \u2014 pick a smaller bet</div>':'');
+  } else if(S.phase==="insurance"){
+    h+='<div class="sec">Dealer shows an ace \u2014 insurance?</div><div class="acts">'+
+       '<button class="btn" data-do="ins1">Take ($'+(S.bet/2)+')</button>'+
+       '<button class="btn pri" data-do="ins0">No insurance</button></div>';
+  } else if(S.phase==="player"){
+    h+='<div class="acts">'+
+       '<button class="btn pri" data-do="H">Hit</button>'+
+       '<button class="btn" data-do="S">Stand</button>'+
+       '<button class="btn'+(av.freeDouble?" gold":"")+'" data-do="'+(av.freeDouble?"F":"D")+'"'+
+         (av.freeDouble||av.realDouble?"":" disabled")+'>'+(av.freeDouble?"Free Double":"Double")+'</button>'+
+       '<button class="btn'+(av.freeSplit?" vio":"")+'" data-do="'+(av.freeSplit?"X":"P")+'"'+
+         (av.freeSplit||av.realSplit?"":" disabled")+'>'+(av.freeSplit?"Free Split":"Split")+'</button></div>';
+  } else if(S.phase==="dealer"){
+    h+='<div class="tag" style="margin-top:12px">Dealer drawing\u2026</div>';
+  } else {
+    h+='<div class="acts"><button class="btn pri wide" data-do="next">Next hand</button></div>'+
+       '<div class="bets">'+[5,10,25,50,100].map(function(v){
+         return '<button class="chip'+(S.bet===v?" on":"")+'" data-bet="'+v+'">$'+v+'</button>'}).join("")+'</div>';}
+
+  h+='<div class="tag" style="margin-top:12px"><span class="num">'+S.left+'</span> of '+SHOE+' cards left'+
+     (S.note?" \u00b7 "+S.note:"")+'</div></div>';
+
+  h+='<div class="panel">';
+  if(S.flash)h+='<div class="flash '+(S.flash.ok?"y":"n")+'">'+
+    (S.flash.ok?"Correct \u2014 "+LABEL[S.flash.correct]
+               :"You chose "+LABEL[S.flash.chosen]+". Correct play is "+LABEL[S.flash.correct]+".")+'</div>';
+  h+='<div class="eyebrow">Strategy accuracy</div><div class="big num" style="color:'+
+     (acc===null?"var(--slate)":acc>=95?"var(--mint)":acc>=85?"var(--gold)":"var(--red)")+'">'+
+     (acc===null?"\u2014":acc+"%")+'</div><div class="tape">'+
+     (S.tape.length?S.tape.map(function(t){return '<div class="tick '+(t?"y":"n")+'"></div>'}).join("")
+       :'<div style="color:var(--slate);font-size:11.5px">Your decision history shows up here</div>')+'</div>'+
+     '<div class="stat"><span>Bankroll</span><b class="num" style="color:'+(S.bankroll>=500?"var(--mint)":"var(--red)")+'">$'+S.bankroll+'</b></div>'+
+     '<div class="stat"><span>Net</span><b class="num" style="color:'+(S.bankroll>=500?"var(--mint)":"var(--red)")+'">'+
+       (S.bankroll-500>=0?"+":"\u2212")+'$'+Math.abs(S.bankroll-500)+'</b></div>'+
+     '<div class="stat"><span>Hands</span><b class="num">'+S.played+'</b></div>'+
+     '<div class="stat"><span>Decisions</span><b class="num">'+S.ok+' / '+S.n+'</b></div>'+
+     '<label class="tg"><input type="checkbox" id="live"'+(S.live?" checked":"")+'>Grade every move as I play</label>';
+
+  if(S.phase==="done"&&S.log.length){
+    var bad=S.log.filter(function(l){return !l.ok}).length;
+    h+='<div class="sec">Hand review'+(bad?" \u2014 "+bad+" to fix":" \u2014 all correct")+'</div>';
+    S.log.forEach(function(l){
+      h+='<div class="row"><div class="verdict"><span class="'+(l.ok?"ok":"no")+'">'+(l.ok?"\u2713":"\u2717")+'</span> '+
+         l.cards.map(function(c){return c.r}).join("+")+' vs dealer '+l.up.r+
+         (l.free?' <span style="color:var(--violet)">(house bet)</span>':'')+' \u2014 you chose '+LABEL[l.chosen]+
+         (l.ok?"":'<span class="no">, correct play is '+LABEL[l.correct]+'</span>')+'</div>'+
+         '<div class="why">'+esc(l.why)+'</div></div>';});}
+
+  var tabs=fb?[["real","Your money"],["free","House bet"]]:[["real","Strategy chart"]];
+  h+='<div class="acts" style="grid-template-columns:repeat('+tabs.length+',1fr)">'+
+     tabs.map(function(t){return '<button class="btn" data-tab="'+t[0]+'">'+
+       (S.chartTab===t[0]?"Hide":t[1])+'</button>'}).join("")+'</div>';
+  if(S.chartTab)h+=chartHTML(S.mode==="standard"?"standard":(S.chartTab==="free"?"fb_free":"fb_real"),S.chartTab);
+  h+='</div>';
+
+  app.innerHTML=h;
+  if(S.phase==="dealer")schedule();}
+
+function schedule(){
+  if(timer)return;
+  timer=setTimeout(function(){
+    timer=null;
+    var anyLive=S.hands.some(function(x){return handTotal(x.cards).total<=21});
+    if(anyLive&&dealerStep(S)){render()}
+    else{finish(S);render()}
+  },600);}
+
+app.addEventListener("click",function(e){
+  var t=e.target.closest("button,input");if(!t)return;
+  if(t.dataset.mode){S=Object.assign(newGame(),{mode:t.dataset.mode,live:S.live});render();return}
+  if(t.dataset.bet){S.bet=+t.dataset.bet;render();return}
+  if(t.dataset.tab){S.chartTab=S.chartTab===t.dataset.tab?null:t.dataset.tab;render();return}
+  var d=t.dataset.do;if(!d)return;
+  S.flash=null;
+  if(d==="deal")deal(S);
+  else if(d==="ins1")insurance(S,true);
+  else if(d==="ins0")insurance(S,false);
+  else if(d==="next"){S.phase="bet";S.hands=[];S.dealer=[];S.active=-1;S.results=[];S.log=[]}
+  else act(S,d);
+  render();});
+app.addEventListener("change",function(e){
+  if(e.target.id==="live"){S.live=e.target.checked;render()}});
+
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+})()}
+</script>
+</body>
+</html>
